@@ -22,6 +22,7 @@ import { Grid } from './Grid';
 import { SymbolNode } from './SymbolNode';
 import { WIRE_WIDTH, WireShape } from './WireShape';
 import { usePen } from './usePen';
+import { useTouchNav } from './useTouchNav';
 import { RecognitionChooser } from '../ui/RecognitionChooser';
 import { useUi } from '../store/ui';
 import type { FadingInk } from './usePen';
@@ -140,6 +141,22 @@ export function CadCanvas({ stageRef }: { stageRef: RefObject<Konva.Stage | null
   );
 
   const pen = usePen(containerRef, snapAt);
+  const touch = useTouchNav(stageRef, pen);
+  /** Fingergester först; annars pennan (som i sin tur släpper fram Konva). */
+  const pointerHandlers = {
+    onPointerDownCapture: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!touch.down(e)) pen.handlers.onPointerDownCapture(e);
+    },
+    onPointerMoveCapture: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!touch.move(e)) pen.handlers.onPointerMoveCapture(e);
+    },
+    onPointerUpCapture: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!touch.up(e)) pen.handlers.onPointerUpCapture(e);
+    },
+    onPointerCancelCapture: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!touch.up(e)) pen.handlers.onPointerCancelCapture(e);
+    },
+  };
 
   const handleWireClick = (hit: SnapResult, invert: boolean) => {
     const d = draftRef.current;
@@ -193,7 +210,7 @@ export function CadCanvas({ stageRef }: { stageRef: RefObject<Konva.Stage | null
   }, [finishDraft, select, setDraft]);
 
   // ------------------------------------------------------------ Mus
-  const onMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+  const onMouseDown = (e: KonvaEventObject<PointerEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     const evt = e.evt;
@@ -213,7 +230,7 @@ export function CadCanvas({ stageRef }: { stageRef: RefObject<Konva.Stage | null
     if (e.target === stage) select(null);
   };
 
-  const onMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+  const onMouseMove = (e: KonvaEventObject<PointerEvent>) => {
     const stage = e.target.getStage();
     if (!stage) return;
     if (panRef.current) {
@@ -311,7 +328,7 @@ export function CadCanvas({ stageRef }: { stageRef: RefObject<Konva.Stage | null
       style={{ cursor }}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      {...pen.handlers}
+      {...pointerHandlers}
     >
       <Stage
         ref={stageRef}
@@ -321,8 +338,8 @@ export function CadCanvas({ stageRef }: { stageRef: RefObject<Konva.Stage | null
         y={viewport.y}
         scaleX={viewport.scale}
         scaleY={viewport.scale}
-        onMouseDown={onMouseDown}
-        onMouseMove={onMouseMove}
+        onPointerDown={onMouseDown}
+        onPointerMove={onMouseMove}
         onMouseLeave={() => setHover(null)}
         onWheel={onWheel}
         onContextMenu={onContextMenu}

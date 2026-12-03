@@ -3,6 +3,7 @@ import { SYMBOL_DND_MIME } from '../canvas/CadCanvas';
 import { SKETCHES } from '../ink/sketches';
 import type { Primitive, Rect, SymbolCategory, SymbolDef } from '../model/types';
 import { useEditor, type Tool } from '../store/editor';
+import { useUi } from '../store/ui';
 import { drawPrimitives } from '../symbols/draw';
 import { computeBounds } from '../symbols/helpers';
 import { CATEGORY_LABELS, SYMBOL_LIST, SYMBOLS } from '../symbols/library';
@@ -64,6 +65,7 @@ function placeAtCenter(type: string) {
   const x = Math.round((canvasSize.width / 2 - vp.x) / vp.scale / g) * g;
   const y = Math.round((canvasSize.height / 2 - vp.y) / vp.scale / g) * g;
   addComponent(type, { x, y });
+  useUi.getState().setDrawer(null);
 }
 
 const dragSymbol = (type: string) => (e: DragEvent) => {
@@ -211,7 +213,10 @@ export function Palette() {
           <button
             key={t.id}
             className={tool === t.id ? 'active' : ''}
-            onClick={() => setTool(t.id)}
+            onClick={() => {
+              setTool(t.id);
+              useUi.getState().setDrawer(null);
+            }}
             title={`${t.label} (${t.key})`}
           >
             <span className="ico">{t.icon}</span>

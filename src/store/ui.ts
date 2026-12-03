@@ -21,6 +21,9 @@ interface UiState {
   toasts: Toast[];
   /** Id för exempel som ska spelas upp på ritytan. */
   exampleRequest: string | null;
+  /** Öppen utdragslåda på mobil (paletten eller panelen). */
+  drawer: 'palette' | 'inspector' | null;
+  setDrawer(drawer: UiState['drawer']): void;
   set(patch: Partial<Pick<UiState, 'autoConvert' | 'convertDelay' | 'showGrid' | 'showTerminalLabels'>>): void;
   toast(title: string, detail?: string): void;
   dismissToast(id: number): void;
@@ -45,6 +48,8 @@ export const useUi = create<UiState>((set, get) => ({
   showTerminalLabels: saved.showTerminalLabels ?? true,
   toasts: [],
   exampleRequest: null,
+  drawer: null,
+  setDrawer: (drawer) => set({ drawer }),
   set: (patch) => {
     set(patch);
     const { autoConvert, convertDelay, showGrid, showTerminalLabels } = get();
@@ -60,5 +65,5 @@ export const useUi = create<UiState>((set, get) => ({
     window.setTimeout(() => get().dismissToast(id), 3200);
   },
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
-  playExample: (id) => set({ exampleRequest: id }),
+  playExample: (id) => set({ exampleRequest: id, drawer: null }),
 }));

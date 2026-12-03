@@ -45,7 +45,7 @@ export const SymbolNode = memo(function SymbolNode({
       rotation={comp.rotation}
       scaleX={comp.mirrored ? -1 : 1}
       draggable={draggable}
-      onMouseDown={() => onSelect(comp.id)}
+      onPointerDown={() => onSelect(comp.id)}
       onDragStart={onDragStart}
       onDragMove={handleDragMove}
     >

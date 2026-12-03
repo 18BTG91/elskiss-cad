@@ -306,3 +306,55 @@ kbd {
 .sim-legend i.flow { background: repeating-linear-gradient(90deg, #fde047 0 4px, transparent 4px 7px); }
 .sim-help { font-size: 11.5px; line-height: 1.45; margin: 0 0 10px; }
 .canvas-wrap.simulating { box-shadow: inset 0 0 0 3px rgba(34, 197, 94, 0.55); }
+
+/* ---------- Mobil: lådor och bottennavigering */
+.mobile-nav, .drawer-backdrop { display: none; }
+@supports (height: 100dvh) { .app { height: 100dvh; } }
+
+@media (max-width: 820px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 52px 40px 1fr calc(58px + env(safe-area-inset-bottom));
+  }
+  .toolbar { gap: 10px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; }
+  .toolbar::-webkit-scrollbar, .optionsbar::-webkit-scrollbar { display: none; }
+  .toolbar > * { flex: none; }
+  .brand .title, .brand .subtitle { display: none; }
+  .ex-pre { display: none; }
+  .optionsbar { overflow-x: auto; scrollbar-width: none; gap: 12px; padding: 0 10px; }
+  .optionsbar > * { flex: none; }
+  .statusbar { display: none; }
+
+  .palette, .inspector {
+    position: fixed; z-index: 40; top: 0; bottom: calc(58px + env(safe-area-inset-bottom));
+    width: min(88vw, 340px); transition: transform 0.22s ease; box-shadow: 0 0 40px rgba(2, 6, 23, 0.6);
+  }
+  .palette { left: 0; transform: translateX(-104%); }
+  .inspector { right: 0; transform: translateX(104%); }
+  .app[data-drawer='palette'] .palette, .app[data-drawer='inspector'] .inspector { transform: none; }
+  .drawer-backdrop {
+    display: block; position: fixed; z-index: 35; inset: 0 0 calc(58px + env(safe-area-inset-bottom)) 0;
+    background: rgba(2, 6, 23, 0.5);
+  }
+
+  .mobile-nav {
+    display: flex; z-index: 45; background: var(--panel); border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .mobile-nav button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: none; border: none; color: var(--muted); font-size: 10.5px; padding: 6px 0; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-nav button span { font-size: 19px; line-height: 1; }
+  .mobile-nav button.active { color: #fff; background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent-2); }
+
+  /* Större träffytor för fingrar */
+  .actions button, .examples .ex { padding: 8px 10px; }
+  .guide-card header button { padding: 6px 4px; }
+  .toasts { left: 8px; right: 8px; bottom: 8px; }
+  /* Symbolväljaren dockas längst ned i stället för vid skissen */
+  .ink-chooser { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; max-height: 45%; overflow-y: auto; }
+  .ink-chooser .alts { grid-template-columns: repeat(4, 1fr); }
+  .toast { min-width: 0; max-width: none; }
+}

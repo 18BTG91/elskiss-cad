@@ -20,7 +20,7 @@ export const WireShape = memo(function WireShape({ wire, selected, onSelect }: P
   ].filter(Boolean) as { x: number; y: number }[];
 
   return (
-    <Group onMouseDown={() => onSelect(wire.id)}>
+    <Group onPointerDown={() => onSelect(wire.id)}>
       {selected && (
         <Line
           name="ui-only"

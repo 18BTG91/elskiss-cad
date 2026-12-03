@@ -9,12 +9,15 @@ import { PenPanel } from './ui/PenPanel';
 import { PropertiesPanel } from './ui/PropertiesPanel';
 import { SimPanel } from './ui/SimPanel';
 import { useSim } from './store/sim';
+import { useUi } from './store/ui';
+import { MobileNav } from './ui/MobileNav';
 import { StatusBar } from './ui/StatusBar';
 import { Toasts } from './ui/Toasts';
 import { OptionsBar, Toolbar } from './ui/Toolbar';
 
 export default function App() {
   const stageRef = useRef<Konva.Stage | null>(null);
+  const drawer = useUi((s) => s.drawer);
 
   // Globala kortkommandon (Esc, Enter och mellanslag hanteras i ritytan).
   useEffect(() => {
@@ -60,7 +63,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className="app" data-drawer={drawer ?? undefined}>
       <Toolbar stageRef={stageRef} />
       <OptionsBar />
       <Palette />
@@ -75,6 +78,8 @@ export default function App() {
         <LayersPanel />
       </aside>
       <StatusBar />
+      {drawer && <div className="drawer-backdrop" onClick={() => useUi.getState().setDrawer(null)} />}
+      <MobileNav />
     </div>
   );
 }

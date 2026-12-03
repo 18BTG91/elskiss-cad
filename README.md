@@ -87,6 +87,24 @@ Tryck **⚡ Simulera** (eller `S`) för att se att kretsen fungerar. Simuleringe
 - Koden finns i `src/sim/behavior.ts` (hur varje symbol beter sig), `src/sim/engine.ts` (nät och iteration)
   och `src/store/sim.ts` (tid och lägen).
 
+## Mobil och publicering
+
+Appen finns publicerad på **https://18btg91.github.io/elskiss-cad/**. Öppna länken i mobilen och välj
+"Lägg till på hemskärmen", så startar den som en app.
+
+**På mobilen (smal skärm):**
+- Panelerna blir utdragslådor: **Symboler** till vänster och **Panel** (egenskaper och simulering) till höger.
+- Verktygen ligger i en bottenrad.
+- Fingergester:
+  - Rita med ett finger.
+  - Nyp med två fingrar för att zooma och panorera.
+  - Med Välj panorerar ett finger på tom yta.
+- En riktig penna ritar alltid, och fingrar ignoreras medan pennan ritar (handflatsskydd).
+- Ritningar sparas i webbläsaren på varje enhet. Flytta dem mellan enheter med **Spara** och **Öppna** (JSON).
+
+**Publicera en ny version:** `npm run deploy`. Kommandot bygger appen och lägger `dist/` i grenen `gh-pages`.
+Glöm inte att också ladda upp koden med `git push`.
+
 ## Datamodell (kort)
 
 ```ts

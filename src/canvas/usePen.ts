@@ -69,6 +69,7 @@ export function usePen(containerRef: RefObject<HTMLDivElement | null>, snapAt: (
   const timer = useRef<number | undefined>(undefined);
   const fadeId = useRef(1);
   const playToken = useRef(0);
+  const pointerTypeRef = useRef<string | null>(null);
 
   const setGroup = (g: Vec2[][]) => {
     groupRef.current = g;
@@ -174,13 +175,17 @@ export function usePen(containerRef: RefObject<HTMLDivElement | null>, snapAt: (
       );
       useUi.getState().toast(`Skissar ${ex.label}…`, ex.detail);
 
-      // Centrera vyn på exemplet.
-      const xs = ex.components.map((c) => c.x);
-      const ys = ex.components.map((c) => c.y);
+      // Centrera vyn på exemplet och zooma ut om det inte får plats (mobil).
+      const free = ex.wires.flatMap((w) => (Array.isArray(w.to) ? [] : [w.to]));
+      const xs = [...ex.components.map((c) => c.x), ...free.map((p) => p.x)];
+      const ys = [...ex.components.map((c) => c.y), ...free.map((p) => p.y)];
       const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
       const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
       const { canvasSize } = useEditor.getState();
-      useEditor.getState().setViewport({ x: canvasSize.width / 2 - cx, y: canvasSize.height / 2 - cy, scale: 1 });
+      const spanX = Math.max(...xs) - Math.min(...xs) + 200; // + symbolbredd och etiketter
+      const spanY = Math.max(...ys) - Math.min(...ys) + 140;
+      const scale = Math.max(0.3, Math.min(1, canvasSize.width / spanX, canvasSize.height / spanY));
+      useEditor.getState().setViewport({ x: canvasSize.width / 2 - cx * scale, y: canvasSize.height / 2 - cy * scale, scale });
 
       const ids = new Map<string, string>();
       for (const c of ex.components) {
@@ -291,6 +296,7 @@ export function usePen(containerRef: RefObject<HTMLDivElement | null>, snapAt: (
       /* syntetiska händelser saknar riktig pekare */
     }
     pointerRef.current = e.pointerId;
+    pointerTypeRef.current = e.pointerType;
     eraserRef.current = tool === 'erase' || e.button === 5 || (e.buttons & 32) !== 0;
     setEraser(eraserRef.current);
     if (chooser && !chooser.componentId) setGroup([]);
@@ -374,6 +380,16 @@ export function usePen(containerRef: RefObject<HTMLDivElement | null>, snapAt: (
     fadeDone,
     closeChooser,
     choose,
+    /** Avbryt pågående drag utan att tolka det (t.ex. när två fingrar börjar nypa). */
+    cancelStroke: () => {
+      if (pointerRef.current === null) return;
+      pointerRef.current = null;
+      currentRef.current = null;
+      setCurrent(null);
+      setEraser(false);
+    },
+    /** En riktig penna ritar just nu (då ignoreras fingrar – handflatsskydd). */
+    penActive: () => pointerRef.current !== null && pointerTypeRef.current === 'pen',
     /** Omvandla väntande skiss nu (när autoomvandling är av). */
     convertNow: processGroup,
     handlers: {
